@@ -10,7 +10,7 @@ local files = {
 }
 
 local function check(text, expected)
-    local targets = paths.collect(text, "/project", function(path) return files[path] end)
+    local targets = paths.collect(text, "/project", function() return files end)
     local labels = {}
     for i, target in ipairs(targets) do labels[i] = target.label end
     local actual = table.concat(labels, "|")
@@ -32,3 +32,13 @@ check("src/main.go:42 src/main.go:042:01", "src/main.go:042:01")
 check("https://host/a,src/main.go https://host/b;/other/main.go", "")
 check("src/main.go:42:4: error docs/design.md:8: warning", "docs/design.md:8|src/main.go:42:4")
 check([["src/main.go":3x "a b.txt":2:3x]], "")
+
+local words = { "src/main.go:1", "src/main.go:2", "docs/design.md" }
+for i = 1, 2000 do words[#words + 1] = "missing" .. i end
+local batches = 0
+local found = paths.collect(table.concat(words, " "), "/project", function(batch)
+    batches = batches + 1
+    assert(#batch == 2002)
+    return files
+end)
+assert(batches == 1 and #found == 3)

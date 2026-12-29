@@ -1,7 +1,9 @@
+local editors = require("editors")
 local source = debug.getinfo(1, "S").source
 local picker = source:gsub("^@", ""):gsub("rex%-open.lua$", "pick.lua")
 
-local function open(ctx)
+local function open(ctx, name)
+    local editor = editors.resolve(name)
     local process = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
     local cwd = process.foreground.cwd
     return rex.call("session.new_layer", {
@@ -14,6 +16,7 @@ local function open(ctx)
             options = {
                 cwd = cwd,
                 command = { "rex", "do", "-s", ctx.session_id, "-b", ctx.block_id, picker,
+                    "editor=" .. editor.name, "executable=" .. editor.executable, "fzf=" .. editor.fzf,
                     "session=" .. ctx.session_id, "block=" .. ctx.block_id, "cwd=" .. cwd },
             },
         }),
@@ -21,7 +24,7 @@ local function open(ctx)
 end
 
 local function setup(options)
-    rex.action({ name = "rex_open", title = "Open file", run = open })
+    rex.action({ name = "rex_open", title = "Open file", run = function(ctx) return open(ctx, options.editor) end })
     rex.bind(options.key, "rex_open")
 end
 

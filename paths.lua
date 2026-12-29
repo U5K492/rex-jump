@@ -44,20 +44,29 @@ local function parse(label, cwd)
     return { label = label, path = path, line = line, column = column }
 end
 
-local function collect(output, cwd, exists)
+local function collect(output, cwd, existing_files)
     local words = tokens(output)
-    local result, seen, files = {}, {}, {}
+    local candidates, seen, paths, queued = {}, {}, {}, {}
     for i = #words, 1, -1 do
         local target = parse(words[i], cwd)
         if target then
             local path = target.path
-            if files[path] == nil then files[path] = exists(path) end
+            if not queued[path] then
+                paths[#paths + 1] = path
+                queued[path] = true
+            end
             local key = path .. ":" .. (target.line or "") .. ":" .. (target.column or "")
-            if files[path] and not seen[key] then
-                result[#result + 1] = target
+            if not seen[key] then
+                candidates[#candidates + 1] = target
                 seen[key] = true
             end
         end
+    end
+    if #paths == 0 then return {} end
+    local files = existing_files(paths)
+    local result = {}
+    for _, target in ipairs(candidates) do
+        if files[target.path] then result[#result + 1] = target end
     end
     return result
 end
