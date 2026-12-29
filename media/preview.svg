@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340">
+  <title>Choose src/main.go:42 in fzf and jump to line 42 in Neovim</title>
+  <rect width="960" height="340" rx="16" fill="#10182b"/>
+  <path d="M0 57h960M480 57v283" stroke="#36435e" stroke-width="2"/>
+  <g font-family="Menlo,Consolas,monospace" font-size="18" fill="#dce7fa">
+    <g fill="#65edc5" font-weight="bold">
+      <text x="27" y="36">01  Pick a location</text>
+      <text x="508" y="36">02  Jump to the line</text>
+    </g>
+    <g fill="#b2bfdf" text-anchor="end" font-size="16">
+      <text x="451" y="36">Ctrl+Q  g</text>
+      <text x="931" y="36">Enter ↵</text>
+    </g>
+    <text x="28" y="97" fill="#a3b4d6">$ go test ./...</text>
+    <text x="28" y="129"><tspan fill="#ff988d">FAIL</tspan></text><text x="94" y="129">src/main.go:42: undefined: id</text>
+    <rect x="24" y="155" width="430" height="155" rx="8" fill="#18263e" stroke="#425477"/>
+    <text x="46" y="189" fill="#a3b4d6">  docs/design.md:8</text>
+    <rect x="33" y="202" width="412" height="37" rx="5" fill="#25494f"/>
+    <text x="45" y="227" fill="#65edc5">› src/main.go:42</text>
+    <path d="M44 254h389" stroke="#425477"/>
+    <text x="46" y="286"><tspan fill="#ffc874">&gt;</tspan> </text>
+    <rect x="69" y="269" width="10" height="20" fill="#ffc874"/>
+    <text x="508" y="97" fill="#a3b4d6">src/main.go</text>
+    <rect x="493" y="188" width="454" height="36" rx="4" fill="#25494f"/>
+    <g fill="#8496b8">
+      <text x="510" y="141">40</text><text x="510" y="177">41</text>
+      <text x="510" y="213" fill="#65edc5">42</text><text x="510" y="249">43</text>
+    </g>
+    <text x="561" y="141"><tspan fill="#bdadff">func</tspan></text><text x="616" y="141">main() {</text>
+    <text x="585" y="177">log.SetFlags(0)</text>
+    <text x="585" y="213">fmt.Println(id)</text>
+    <text x="561" y="249">}</text>
+    <text x="508" y="301" fill="#65edc5" font-size="16">NORMAL</text>
+    <text x="931" y="301" text-anchor="end" fill="#a3b4d6" font-size="16">Neovim   42:1</text>
+  </g>
+</svg>

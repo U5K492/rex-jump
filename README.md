@@ -1,12 +1,19 @@
 # rex-jump
 
-macOS の Rex で、会話やログに出てきたファイルを fzf で選んで開けます。たとえば `src/main.go:42` を選ぶと、エディタで 42 行目に移動します。
+[日本語](README.ja.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
-## 設定
+<img src="assets/rex-jump.svg" width="72" height="72" alt="A jump arrow between lines of code">
 
-Rex から `fzf` と使いたいエディタのコマンドを実行できるように、両方を PATH に通してください。シェルの alias は使えません。ファイルの存在確認には macOS 標準の `/bin/bash` を使い、候補のパスをまとめて標準入力で渡します。
+Jump from a file reference in [Rex](https://www.superlogical.com/rex) to the exact line in your editor. Press **Ctrl+Q**, then **g** to search the current pane’s scrollback with [fzf](https://github.com/junegunn/fzf). Press **Enter** to open the selected file or **Esc** to cancel. Even a single match waits for confirmation.
 
-このリポジトリを手元に置き、Rex の `init.lua`（既定では `~/.config/rex/init.lua`） に次の設定を追加します。1 行目の `/absolute/path/to/rex-jump` は、リポジトリの絶対パスに置き換えてください。
+![Example showing src/main.go:42 in fzf and the corresponding line in Neovim](media/preview.svg)
+
+## Set up on macOS
+
+Use a local Rex session with fzf and one of the editors below. Rex runs the Lua code. File checks use the Bash that ships with macOS.
+
+1. Download the repository as a ZIP and extract it to a stable location. Keep the four Lua files together. Review them before loading them into Rex.
+2. Add the following to `~/.config/rex/init.lua`. Replace `/absolute/path/to/rex-jump` with the directory containing `rex-jump.lua`. Change the key sequence if it conflicts with an existing binding.
 
 ```lua
 package.path = [[/absolute/path/to/rex-jump/?.lua;]] .. package.path
@@ -16,26 +23,31 @@ require("rex-jump").setup({
 })
 ```
 
-Rex サーバーから Homebrew のコマンドが見つからない場合は、`setup` に `search_path = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",` を追加します。fzf とエディタを探すときだけ、この値を PATH として使います。
+3. Run `rex config check && rex config reload`.
+4. In a Rex pane, change to the extracted directory and run `echo README.md:3:2`. Press **Ctrl+Q**, release both keys, then press **g**. Select `README.md:3:2` and press **Enter** to jump to line 3, column 2.
 
-`rex config check` で設定を確認し、エラーがなければ `rex config reload` で反映します。
+## Choose an editor
 
-| editor | ファイルを開く場所 |
-|---|---|
-| `nvim`（既定） | 元のペインの右に新しいペインを作り、Neovim で開く |
-| `vim` | 元のペインの右に新しいペインを作り、Vim で開く |
-| `code` | Rex のペインを増やさずに VS Code で開く |
+| `editor` | Where the file opens |
+| --- | --- |
+| `nvim` (default) | Neovim in a new pane on the right |
+| `vim` | Vim in a new pane on the right |
+| `code` | VS Code via its CLI, without adding a Rex pane |
 
-## 使い方
+The Rex server looks up executables independently of your interactive shell. Use `nvim` even if you alias `vim` to Neovim. If Rex cannot find fzf or the editor, add `search_path = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",` inside `setup` and repeat step 3. This overrides PATH only for those two lookups. To check the binding, run `rex keymap | grep rex_jump`.
 
-会話のペインで Ctrl+Q に続けて小文字の g を押し、ファイル名の一部を入力します。候補が 1 件でも Enter で確定します。Esc で会話に戻れます。自動確定を防ぐため、この選択画面では `FZF_DEFAULT_OPTS` と `FZF_DEFAULT_OPTS_FILE` を読みません。
+## What appears in the picker
 
-- 絶対パスと、元のペインの作業ディレクトリからの相対パスを探します。空白が入る場合は `"docs/my guide.md":8` のように引用符で囲みます
-- `src/main.go`、`src/main.go:42`、`src/main.go:42:3` の形式に対応します。行と列は 1 から数えます
-- 同じ位置が複数回出てきたときは、最後に出てきたものだけを残し、新しい順に表示します
+- Existing files such as `README.md`, `src/main.go:42`, `src/main.go:42:3` and `"docs/my guide.md":8`. Quote paths containing spaces. Lines and columns start at 1. Vim and Neovim count columns in bytes.
+- Absolute paths and paths relative to the pane’s working directory when you invoke the shortcut. Old output may refer to a different directory. Check the selected path before opening it.
+- The most recent occurrence of each location, newest first before filtering. Different lines in the same file remain separate.
 
-## テスト
+The picker ignores `FZF_DEFAULT_OPTS` and `FZF_DEFAULT_OPTS_FILE` so personal settings cannot auto-select an entry. The plugin reads pane output on demand and checks paths locally, including paths outside the project. See the [threat model](docs/THREAT_MODEL.md) for details.
 
-リポジトリのルートで `sh tests/open.sh all` を実行すると、専用の Rex セッションで選択、中止、編集位置、起動引数を確認できます。普段の Rex 設定は変更しません。テストには Rex、fzf、jq、Neovim、Vim が必要です。VS Code はテスト用コマンドで引数を確認します。
+## Update or remove
 
-実際のキー操作は、設定を反映してからリポジトリのルートで `echo README.md:3:2` を実行して試せます。Ctrl+Q、g の順に押し、`README.md:3:2` を選んで Enter を押します。3 行目の 2 列目が開くことと、エディタを閉じた後に元のペイン数に戻ることを確認してください。
+To update, review the new source, replace the four Lua files together and repeat step 3. To remove, delete the configuration block, check and reload the config, then remove the extracted copy.
+
+## Development
+
+Run `luajit tests/paths.lua` from the repository root for the parser tests. On macOS, run `sh tests/open.sh all` with Rex, fzf, jq, Neovim and Vim installed. The suite creates temporary Rex sessions and tests VS Code arguments with a stand-in CLI. See the [release checklist](docs/RELEASING.md) for the manual checks.

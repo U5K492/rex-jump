@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install LuaJIT
+        run: sudo apt-get update && sudo apt-get install -y luajit
+      - name: Check syntax
+        run: |
+          for file in *.lua tests/*.lua; do
+            FILE="$file" luajit -e 'assert(loadfile(os.getenv("FILE")))'
+          done
+          sh -n tests/open.sh
+          sh -n scripts/check-release.sh
+      - name: Test file references
+        run: luajit tests/paths.lua
+      - name: Check release files and tag format
+        run: |
+          sh scripts/check-release.sh v0.0.0
+          if sh scripts/check-release.sh v1.2; then exit 1; fi
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            sh scripts/check-release.sh "$GITHUB_REF_NAME"
+          fi
