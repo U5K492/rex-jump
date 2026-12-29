@@ -16,6 +16,8 @@ require("rex-open").setup({
 })
 ```
 
+Rex サーバーから Homebrew のコマンドが見つからない場合は、`setup` に `search_path = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",` を追加します。fzf とエディタを探すときだけ、この値を PATH として使います。
+
 `rex config check` で設定を確認し、エラーがなければ `rex config reload` で反映します。
 
 | editor | ファイルを開く場所 |

@@ -1,14 +1,18 @@
-local function executable(name)
-    local result, err = rex.exec({ "/usr/bin/which", name })
+local function executable(name, search_path)
+    local command = { "/usr/bin/which", name }
+    if search_path then
+        command = { "/usr/bin/env", "PATH=" .. search_path, "/usr/bin/which", name }
+    end
+    local result, err = rex.exec(command)
     assert(result, err)
     assert(result.ok and result.stdout:sub(1, 1) == "/", name .. " が PATH に見つかりません")
     return result.stdout:gsub("\n$", "")
 end
 
-local function resolve(editor)
+local function resolve(editor, search_path)
     if editor == nil then editor = "nvim" end
     assert(editor == "vim" or editor == "nvim" or editor == "code", "editor は nvim、vim、code から選んでください")
-    return { name = editor, executable = executable(editor), fzf = executable("fzf") }
+    return { name = editor, executable = executable(editor, search_path), fzf = executable("fzf", search_path) }
 end
 
 local function command(origin, target)

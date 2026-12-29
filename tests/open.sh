@@ -124,9 +124,9 @@ only_sibling() {
 configured() {
     cat > "$dir/init.lua" <<EOF
 package.path = [[$PWD/?.lua;]] .. package.path
-require("rex-open").setup({ key = "ctrl+q>g", editor = "$1" })
+require("rex-open").setup({ key = "ctrl+q>g", editor = "$1", search_path = ${search_path:-nil} })
 EOF
-    PATH="$dir" "$rex_bin" do -s "$session" -b "$origin" "$dir/init.lua" --action rex_open
+    PATH="${test_path:-$dir}" "$rex_bin" do -s "$session" -b "$origin" "$dir/init.lua" --action rex_open
 }
 
 check_editor() {
@@ -167,6 +167,7 @@ EOF
         chmod +x "$dir/$name"
     done
     ln -s "$(command -v fzf)" "$dir/fzf"
+    search_path="[[${dir}]]" test_path=/usr/bin:/bin check_editor nvim main '+call cursor(42,2)' -- "$dir/main.go"
     check_editor vim main '+call cursor(42,2)' -- "$dir/main.go"
     check_editor code main --goto "$dir/main.go:42:2"
     check_editor nvim txt -- "$dir/$file"
