@@ -1,4 +1,4 @@
-# rex-open
+# rex-jump
 
 macOS の Rex で、会話やログに出てきたファイルを fzf で選んで開けます。たとえば `src/main.go:42` を選ぶと、エディタで 42 行目に移動します。
 
@@ -6,11 +6,11 @@ macOS の Rex で、会話やログに出てきたファイルを fzf で選ん�
 
 Rex から `fzf` と使いたいエディタのコマンドを実行できるように、両方を PATH に通してください。シェルの alias は使えません。ファイルの存在確認には macOS 標準の `/bin/bash` を使い、候補のパスをまとめて標準入力で渡します。
 
-このリポジトリを手元に置き、Rex の `init.lua`（既定では `~/.config/rex/init.lua`） に次の設定を追加します。1 行目の `/absolute/path/to/rex-open` は、リポジトリの絶対パスに置き換えてください。
+このリポジトリを手元に置き、Rex の `init.lua`（既定では `~/.config/rex/init.lua`） に次の設定を追加します。1 行目の `/absolute/path/to/rex-jump` は、リポジトリの絶対パスに置き換えてください。
 
 ```lua
-package.path = [[/absolute/path/to/rex-open/?.lua;]] .. package.path
-require("rex-open").setup({
+package.path = [[/absolute/path/to/rex-jump/?.lua;]] .. package.path
+require("rex-jump").setup({
   key = "ctrl+q>g",
   editor = "nvim",
 })

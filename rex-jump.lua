@@ -1,6 +1,6 @@
 local editors = require("editors")
 local source = debug.getinfo(1, "S").source
-local picker = source:gsub("^@", ""):gsub("rex%-open.lua$", "pick.lua")
+local picker = source:gsub("^@", ""):gsub("rex%-jump%.lua$", "pick.lua")
 
 local function open(ctx, options)
     local editor = editors.resolve(options.editor, options.search_path)
@@ -24,8 +24,8 @@ local function open(ctx, options)
 end
 
 local function setup(options)
-    rex.action({ name = "rex_open", title = "Open file", run = function(ctx) return open(ctx, options) end })
-    rex.bind(options.key, "rex_open")
+    rex.action({ name = "rex_jump", title = "Jump to file", run = function(ctx) return open(ctx, options) end })
+    rex.bind(options.key, "rex_jump")
 end
 
 return { setup = setup }

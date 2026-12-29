@@ -26,7 +26,7 @@ trap cleanup EXIT
 seq 60 > "$dir/main.go"
 
 start() {
-    created=$(rex new "rex-open-test-$$" -c "$dir" --shell=none --json -- sh -c 'echo "$1"; exec sleep 180' sh "$1")
+    created=$(rex new "rex-jump-test-$$" -c "$dir" --shell=none --json -- sh -c 'echo "$1"; exec sleep 180' sh "$1")
     session=$(echo "$created" | jq -er .session_id)
     origin=$(echo "$created" | jq -er '.initial_windows[0].block_ids[0]')
     until_ready conversation "$1"
@@ -47,7 +47,7 @@ conversation() {
 }
 
 launch() {
-    rex do -s "$session" -b "$origin" tests/init.lua --action rex_open
+    rex do -s "$session" -b "$origin" tests/init.lua --action rex_jump
 }
 
 window() {
@@ -124,9 +124,9 @@ only_sibling() {
 configured() {
     cat > "$dir/init.lua" <<EOF
 package.path = [[$PWD/?.lua;]] .. package.path
-require("rex-open").setup({ key = "ctrl+q>g", editor = "$1", search_path = ${search_path:-nil} })
+require("rex-jump").setup({ key = "ctrl+q>g", editor = "$1", search_path = ${search_path:-nil} })
 EOF
-    PATH="${test_path:-$dir}" "$rex_bin" do -s "$session" -b "$origin" "$dir/init.lua" --action rex_open
+    PATH="${test_path:-$dir}" "$rex_bin" do -s "$session" -b "$origin" "$dir/init.lua" --action rex_jump
 }
 
 check_editor() {
